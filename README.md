@@ -2,31 +2,16 @@
 
 No Flying Altitude Restrictions is a VISE plugin for GTA VI story mode on Xbox build 1.0.2.1. It raises the flight ceiling of planes and helicopters from 875 m to 5000 m, or to a lower height you set. The flight model, the minimap and the flight HUD all follow the new ceiling.
 
-[docs/findings.md](docs/findings.md) lists each limit, where it sits in the game's code and what the plugin does about it.
+[docs/findings.md](docs/findings.md) lists each limit, where it sits in the game's code and what the plugin does about it. [CHANGELOG.md](CHANGELOG.md) lists the versions.
 
 ## Requirements
 
 - GTA VI Xbox build 1.0.2.1, with any launcher that loads VISE
 - [VISE](https://github.com/letilav0/VISE) with plugin interface 1.6 or later. The plugin was flown with VISE 1.1.0.
-- To build: Visual Studio 2022 Build Tools in their default folder, with the C++ x64 tools and a Windows SDK
 
 ## Install
 
-Build the plugin. There is no ready-made file yet.
-
-```powershell
-.\build.cmd "C:\Games\GTA VI\game_scarlett_master.exe"
-```
-
-The path is optional. With it, `build.cmd` also tests the plugin on the code in that file. The game does not start, and its files stay as they are.
-
-Close the game and copy the plugin and its settings into VISE's `plugins` folder:
-
-```powershell
-Copy-Item build\no-flying-altitude-restrictions.asi, no-flying-altitude-restrictions.ini "C:\Games\GTA VI\plugins"
-```
-
-Start the game. `vise.log`, beside `vise.ini`, then has this line:
+Close the game, copy `no-flying-altitude-restrictions.asi` from the [latest release](https://github.com/inerthel-agi/no-flying-altitude-restrictions/releases/latest) into VISE's `plugins` folder, and start the game again. `vise.log`, beside `vise.ini`, then has this line:
 
 ```text
 [no-flying-altitude-restrictions] on: planes and helicopters climb to 5000 m
@@ -34,7 +19,14 @@ Start the game. `vise.log`, beside `vise.ini`, then has this line:
 
 A line that starts with `off:` gives the reason why the plugin does nothing.
 
-To remove the plugin, close the game and delete both files.
+To remove the plugin, close the game and delete the file.
+
+To build the plugin, run these lines in the x64 Native Tools Command Prompt of Visual Studio 2022 (C++):
+
+```bat
+mkdir build
+cl /nologo /std:c++20 /O2 /MT /EHsc /utf-8 /arch:AVX /Ivise /Fobuild\ /LD src\plugin.cpp /Febuild\no-flying-altitude-restrictions.asi
+```
 
 ## Usage
 
@@ -44,7 +36,7 @@ Lift and thrust fade out over the last 175 m below `MaxAltitude`, as they do bel
 
 ## Configuration
 
-`no-flying-altitude-restrictions.ini` has one section, `[altitude]`. The plugin reads it once, when the game starts.
+The settings are optional. To change one, copy [no-flying-altitude-restrictions.ini](no-flying-altitude-restrictions.ini) from this repository into the `plugins` folder, beside the plugin. It has one section, `[altitude]`. The plugin reads it once, when the game starts, and uses the defaults without it.
 
 | Name | Type | Default | Effect |
 | --- | --- | --- | --- |

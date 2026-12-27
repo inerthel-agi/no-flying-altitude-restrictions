@@ -1,0 +1,14 @@
+# Changelog
+
+## [1.0.4](https://github.com/inerthel-agi/no-flying-altitude-restrictions/releases/tag/v1.0.4) - 2026-12-27
+
+First release, for GTA VI Xbox build 1.0.2.1. The versions before it were test builds.
+
+### Added
+
+- Planes and helicopters climb to 5000 m instead of 875 m.
+- The air thins out near the new ceiling only. Without the plugin that starts at 800 m, and no lift is left at 2000 m.
+- The red zone of the minimap and of the flight HUD moves up to the new ceiling.
+- The game no longer removes an aircraft that the player took from the air traffic when it climbs above 2600 m.
+- Optional settings in `no-flying-altitude-restrictions.ini`: `Enabled` turns the plugin on or off, and `MaxAltitude` sets the ceiling from 875 to 5000 m.
+- On another build of the game, or when another mod already hooks the same functions, the plugin stays off and gives the reason in `vise.log`.

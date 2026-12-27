@@ -1,7 +1,7 @@
 # What keeps aircraft down in GTA VI 1.0.2.1
 
 Found by reading the code of `game_scarlett_master.exe` (SHA-256 `e95020b2…a08993`, COFF timestamp `0x6AF783D4`, image size
-`0xB06D000`). Addresses are offsets from the image base. `build.cmd` runs the plugin on that code outside the game. Version 1.0.1
+`0xB06D000`). Addresses are offsets from the image base. `tests/offline_test.cpp` runs the plugin on that code outside the game. Version 1.0.1
 was flown in the game on 2026-12-27: the old ceiling was gone, but the climb died out at 1700 m and nothing held
 the aircraft at 1900 m. That was the air density, which version 1.0.2 moves too. Version 1.0.2 was flown to 5000 m
 the same day with an F-16 add-on. The limits at 5400 m and above, and an aircraft taken from the air traffic, are only checked outside
@@ -66,4 +66,4 @@ or after a fault.
 ## Moving to another build
 
 The plugin stays off on any other build and says so in `vise.log`. To move it: change the build constants in `src/plugin.cpp`, run
-`build.cmd <new exe>`, take the new addresses from the patterns the log reports, then check the structures above again.
+`tests/offline_test.cpp` on the new exe, take the new addresses from the patterns the log reports, then check the structures above again.

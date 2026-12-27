@@ -1,5 +1,6 @@
 // Runs the plugin on the game's own code, read from its file into memory. The game does not start and its files stay as they are.
-//   offline_test.exe <game_scarlett_master.exe> <no-flying-altitude-restrictions.asi>
+//   cl /nologo /std:c++20 /O2 /MT /EHsc /utf-8 /arch:AVX /Ivise /Fobuild\ tests\offline_test.cpp /Febuild\offline_test.exe
+//   build\offline_test.exe <game_scarlett_master.exe> build\no-flying-altitude-restrictions.asi
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
