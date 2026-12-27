@@ -46,7 +46,7 @@ The settings are optional. To change one, copy [no-flying-altitude-restrictions.
 ## Limitations
 
 - The plugin works with build 1.0.2.1 only. On any other build it stays off and says so in `vise.log`.
-- It was flown in the game up to 5000 m, in a plane and with one launcher. Helicopters, missiles fired above 2700 m, an aircraft taken from the air traffic and the changes that other launchers make to the game's code are only covered by the offline test.
+- It was flown in the game up to 5000 m, in a plane and with one launcher. Helicopters, an aircraft taken from the air traffic and the changes that other launchers make to the game's code are only covered by the offline test.
 - The ceiling is the same for every aircraft, those flown by the game's characters included. It also replaces the ceiling of any zone that the map gives one of its own.
 - A mission that sets its own ceiling on the HUD still shows it.
 - An aircraft with enough speed coasts past `MaxAltitude` before it comes back down.

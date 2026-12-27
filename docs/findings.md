@@ -4,9 +4,9 @@ Found by reading the code of `game_scarlett_master.exe` (SHA-256 `e95020b2…a08
 `0xB06D000`). Addresses are offsets from the image base. `tests/offline_test.cpp` runs the plugin on that code outside the game. Version 1.0.1
 was flown in the game on 2026-12-27: the old ceiling was gone, but the climb died out at 1700 m and nothing held
 the aircraft at 1900 m. That was the air density, which version 1.0.2 moves too. Version 1.0.2 was flown to 5000 m
-the same day with an F-16 add-on. With version 1.0.4 its missiles veered off at 2500 m and blew up at the wing at 3000 m. Version 1.0.5
-lets them fly above 2700 m. The veering is not explained: the code that launches and steers a missile does not look at its height. The
-missiles of version 1.0.5, the limits at 5400 m and above, and an aircraft taken from the air traffic are only checked outside the game.
+the same day with an F-16 add-on. With version 1.0.4 its missiles blew up at the wing at 3000 m. With version 1.0.5, 36 missiles were
+recorded in flight, up to 4080 m. Twelve of them were fired above 2700 m, and each of the 36 flew its full 5 seconds. The limits at
+5400 m and above, and an aircraft taken from the air traffic, are only checked outside the game.
 
 ## The limits, from the ground up
 
@@ -36,6 +36,10 @@ In the 847 functions the flight models reach, the height is used for three thing
 - Other uses of the world's limits at 2700 m (`0x615DD3C`, `0xA9D6080`): places for script spawns, AI targets, streaming boxes, the end of
   a shot (`0x103BC40`, which makes it shorter in the same direction), and a camera that stops at 2690 m (`0x322BD60`; it looks like the
   free camera, which is not proven). None of them moves or removes the player's vehicle.
+- Missiles that leave 40 degrees to the right of the nose, as those of the F-16 add-on did at every height. A missile goes where the
+  camera looks, but at most 50 degrees to the side of its launcher and 65 degrees above or below it (`0x1790350`). A launcher points along
+  the X axis of its bone. In that model the X axis of `weapon_2a` and `weapon_2b` pointed to the right of the plane, not forward: the
+  model has to turn those bones.
 - `0x374E20` queues one callback a frame for each moving body above 5400 m, as the plugin lets them move on. The one queue whose
   size is known holds 512 (`0x26695C0`), far more than an aircraft and its debris.
 
