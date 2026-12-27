@@ -129,6 +129,18 @@ void clear_air_traffic()
     game_clear_air_traffic();
 }
 
+// A missile blows up as soon as it is outside the world, which ends at 2700 m for it: up there, at the wing it was fired from.
+// Above the game's ceiling, the answer is the one for the same spot at that ceiling.
+bool (*game_missile_in_world)(const float*);
+bool missile_in_world(const float* position)
+{
+    alignas(16) float spot[4];
+    memcpy(spot, position, sizeof spot);
+    if (spot[2] > GAME_CEILING && spot[2] < NEW_WORLD_TOP)
+        spot[2] = GAME_CEILING;
+    return game_missile_in_world(spot);
+}
+
 struct Hook {
     const char* name;
     uint32_t rva;
@@ -162,6 +174,10 @@ struct Hook {
      "41 57 41 56 41 55 41 54 56 57 55 53 48 81 EC 98 00 00 00 C5 78 29 8C 24 80 00 00 00 C5 78 29 44 24 70 C5 F8 29 7C 24 60 "
      "C5 F8 29 74 24 50 8B 2D ?? ?? ?? ?? 4C 8D 35 ?? ?? ?? ?? 85 ED",
      reinterpret_cast<void*>(clear_air_traffic), reinterpret_cast<void**>(&game_clear_air_traffic), {}},
+    {"missile_in_world", 0x29822F0,
+     "C5 F8 28 01 C4 E2 79 18 0D ?? ?? ?? ?? C4 E2 79 18 15 ?? ?? ?? ?? C5 F8 54 C9 C5 F0 C2 CA 11 C5 F8 50 C1 F6 D0 A8 07 75 5D "
+     "C5 F8 28 0D ?? ?? ?? ?? C5 F8 C2 15 ?? ?? ?? ?? 02 C5 F0 C2 C8 02 C5 E8 54 C9",
+     reinterpret_cast<void*>(missile_in_world), reinterpret_cast<void**>(&game_missile_in_world), {}},
 };
 
 // ---------------------------------------------------------------------------
@@ -263,7 +279,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* given, vise_plugin_info_v1* info)
     if (!info)
         return VISE_ERR_INVALID_ARG;
     host = given;
-    *info = {sizeof *info, VISE_ABI_MAJOR, 6, view("No Flying Altitude Restrictions"), view("1.0.4"), view(NAME " contributors")};
+    *info = {sizeof *info, VISE_ABI_MAJOR, 6, view("No Flying Altitude Restrictions"), view("1.0.5"), view(NAME " contributors")};
 
     const std::wstring settings = settings_file();
     if (!GetPrivateProfileIntW(L"altitude", L"Enabled", 1, settings.c_str())) {

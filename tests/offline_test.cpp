@@ -125,7 +125,7 @@ vise_status_t VISE_CALL register_hook(void*, const vise_hook_desc_v1* hook, vise
         return VISE_ERR_ALREADY_REGISTERED;
     // How many bytes of whole instructions make room for a jump, and where in them an address relative to the code sits.
     static constexpr struct { uint32_t rva; int size, address; } starts[] = {
-        {0xB84C90, 7, 0}, {0x18F670, 7, 0}, {0x523ED70, 6, 0}, {0x274FF80, 9, 5}, {0x52DBAB0, 10, 6}, {0x4D50B0, 6, 0}};
+        {0xB84C90, 7, 0}, {0x18F670, 7, 0}, {0x523ED70, 6, 0}, {0x274FF80, 9, 5}, {0x52DBAB0, 10, 6}, {0x4D50B0, 6, 0}, {0x29822F0, 13, 9}};
     for (const auto& start : starts) {
         if (start.rva != hook->target_rva)
             continue;
@@ -133,7 +133,7 @@ vise_status_t VISE_CALL register_hook(void*, const vise_hook_desc_v1* hook, vise
         uint8_t* original = room + (placed.size() % 512) * 64;
         uint8_t* relay = original + 32;
         memcpy(original, function, start.size);
-        if (start.address && function[start.address - 2] == 0x8B) // a mov, unless a launcher took it out
+        if (start.address && function[start.address - 2] != 0x31) // the xor that a launcher may put there reads no address
             *reinterpret_cast<int32_t*>(original + start.address) += static_cast<int32_t>(function - original);
         jump(original + start.size, function + start.size);
         jump(relay, hook->detour);
@@ -195,7 +195,7 @@ struct alignas(16) Vec {
     float x, y, z, w;
 };
 alignas(16) uint8_t vehicle[0x200], ped[0x200], traffic_part[0x200], body[0x100];
-int parked, deleted, complaints;
+int parked, deleted, complaints, missiles_ended, missiles_flying;
 
 float ceiling() { return call<float>(0xB84C90, static_cast<void*>(vehicle)); }             // minimap, HUD, scripts
 float height(float z) { return call<float>(0x18F650, static_cast<void*>(vehicle), z); }    // flight models, alarm
@@ -299,6 +299,21 @@ bool deletes(float z, bool with_player)
     return deleted == 1;
 }
 
+// Whether a missile here lives through the next frame, in flight or still under the wing.
+bool flies(Vec position, bool fired = true)
+{
+    alignas(16) static uint8_t missile[0x100], part[0x300];
+    static void* const no_target[3] = {nullptr, nullptr, game + 0x4810}; // the third answers no
+    memcpy(missile + 0x70, &position, sizeof position);
+    *reinterpret_cast<void**>(part + 8) = missile;
+    *reinterpret_cast<const void**>(part + 0x50) = *reinterpret_cast<const void**>(part + 0xD0) = no_target;
+    *reinterpret_cast<uint64_t*>(part + 0x20) = fired;
+    missiles_ended = missiles_flying = 0;
+    call<void>(0x3B01520, part);
+    CHECK((missiles_ended == 0) == (missiles_flying == 1));
+    return missiles_flying == 1;
+}
+
 void check_untouched_game()
 {
     CHECK(ceiling() == 700);
@@ -311,6 +326,7 @@ void check_untouched_game()
     CHECK(in_world({100, 200, 5000, 0}) && !in_world({100, 200, 15000, 0}));
     CHECK(parks(6000) && parks(-4000) && !parks(6000, false));
     CHECK(deletes(8000, true) && deletes(8000, false) && !deletes(1000, true));
+    CHECK(flies({100, 200, 2500, 0}) && !flies({100, 200, 3000, 0}) && !flies({100, 200, 3000, 0}, false));
     CHECK(at<float>(WORLD_TOP) == 10800);
     CHECK(!memcmp(game + CODE, code.data(), CODE_SIZE));
     CHECK(hooks_in_place() == 0);
@@ -318,7 +334,7 @@ void check_untouched_game()
 
 void check_raised_game()
 {
-    CHECK(hooks_in_place() == 6);
+    CHECK(hooks_in_place() == 7);
     CHECK(ceiling() == 4825);
     for (const float z : {-50.0f, 0.0f, 700.0f, 900.0f, 1900.0f, 2700.0f, 4824.0f}) {
         CHECK(height(z) == -1);
@@ -336,6 +352,11 @@ void check_raised_game()
     CHECK(!parks(5401) && !parks(5399) && !parks(20500));
     CHECK(parks(-4000) && parks(150000) && !parks(6000, false));
     CHECK(!deletes(8000, true) && deletes(8000, false) && !deletes(1000, true) && deletes(2700, false));
+    for (const float z : {-1600.0f, 0.0f, 700.0f, 2500.0f, 2701.0f, 3000.0f, 5000.0f, 26000.0f})
+        CHECK(flies({100, 200, z, 0}) && flies({100, 200, z, 0}, false));
+    for (const float z : {-1800.0f, 100001.0f, INFINITY, NAN})
+        CHECK(!flies({100, 200, z, 0}) && !flies({100, 200, z, 0}, false));
+    CHECK(!flies({9100, 200, 3000, 0}) && !flies({100, -9100, 3000, 0}));
 }
 
 void check_plugin(const fs::path& plugin_file)
@@ -409,7 +430,7 @@ void check_plugin(const fs::path& plugin_file)
     refuses(VISE_ERR_NOT_FOUND);
     memcpy(game + 0x2000, code.data() + 0x2000 - CODE, 64);
 
-    hooks_left = 5; // the sixth is taken by another plugin
+    hooks_left = 6; // the seventh is taken by another plugin
     refuses(VISE_ERR_ALREADY_REGISTERED);
     hooks_left = INT_MAX;
     check_untouched_game();
@@ -447,6 +468,16 @@ int wmain(int argc, wchar_t** argv)
     counts(0x550F720, &complaints);
     counts(0x14B2D80, &parked);
     counts(0x9EA760, &deleted);
+    counts(0x2E5B80, &missiles_ended);      // puts off to the main thread what happens to a missile that ends
+    counts(0x3B02740, &missiles_flying);    // the last step for one that goes on
+    put(0x4DD12A0, {0x31, 0xC0, 0xC3});     // does it move: no
+    for (const uint32_t step : {0x3B02370, 0x2077460, 0x2077540, 0x1BC9830, 0x17F6920, 0xA0C400, 0x1BCB470, 0x6BBFE0, 0x171F840, 0x3B01400})
+        put(step, {0xC3});                  // the steps in between, which need a whole missile
+    // The boxes a missile has to stay in, as the game sets them when it starts and when it loads the map. The map's size is made up.
+    at<Vec>(0xA9D6080) = {-32768, -32768, -1700, -32768};
+    at<Vec>(0xA9D6090) = {32768, 32768, 2700, 32768};
+    at<Vec>(0x9E71460) = {-9000, -9000, -1700, 0};
+    at<Vec>(0x9E71470) = {9000, 9000, 2600, 0};
     vehicle[0x30] = 2; // a vehicle
     vehicle[0xFA] = 1; // a plane
     traffic_part[0x1E0] = 0x1F;

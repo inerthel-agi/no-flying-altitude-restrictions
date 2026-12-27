@@ -4,8 +4,9 @@ Found by reading the code of `game_scarlett_master.exe` (SHA-256 `e95020b2…a08
 `0xB06D000`). Addresses are offsets from the image base. `tests/offline_test.cpp` runs the plugin on that code outside the game. Version 1.0.1
 was flown in the game on 2026-12-27: the old ceiling was gone, but the climb died out at 1700 m and nothing held
 the aircraft at 1900 m. That was the air density, which version 1.0.2 moves too. Version 1.0.2 was flown to 5000 m
-the same day with an F-16 add-on. The limits at 5400 m and above, and an aircraft taken from the air traffic, are only checked outside
-the game.
+the same day with an F-16 add-on. With version 1.0.4 its missiles veered off at 2500 m and blew up at the wing at 3000 m. Version 1.0.5
+lets them fly above 2700 m. The veering is not explained: the code that launches and steers a missile does not look at its height. The
+missiles of version 1.0.5, the limits at 5400 m and above, and an aircraft taken from the air traffic are only checked outside the game.
 
 ## The limits, from the ground up
 
@@ -15,6 +16,7 @@ the game.
 | the same | `0xB84C90` | The same ceiling for the minimap (`0xB84B33`), the flight HUD (`0x22CD13B`) and a script native (`0x4A84AB0`). The red zone and event `0x222368D4` (`0x45502C0`, alarm only, no force) follow from it. | Returns the same ceiling |
 | 800 m, gone at 2000 m | `0x523ED70`, table at `0x651C2A0` | Air density: 1 up to 800 m, then a straight line down to 0 at 2000 m. Lift (`0x3B96A0`), drag (`0x3B8510`, `0x3B92C0`, `0x3BE340`), propellers and rotors (`0x523ECB0`) are multiplied by it, jet thrust by its square root (`0x3BDCC0`): 8 % of the lift and 29 % of the thrust are left at 1900 m. | The same curve, moved up as far as the ceiling |
 | 2600 m | `0x4D50B0` | Deletes vehicles of population type `0x1F` (air traffic). Nothing found resets that type when a player takes one. | Skipped while the player's vehicle is above 2500 m |
+| 2700 m | `0x3B01520`, through `0x29822F0` | Blows up a missile, or any other projectile, whose next position is outside the box of the world (`0xA9D6080`, made by `0x23C2D20`) or of the map's collision (`0x9E71460`). One still under the wing is removed. | Answers for the same spot at 700 m |
 | 5400 m | `0x374E20` queues `0x274FF80` | Ends the physics of a moving body: the aircraft would hang in the air. Also below -3400 m. | Skipped between 0 and 100000 m |
 | 10800 m | `0x4A248B0`, box made by `0x52DBAB0` | Rejects a camera outside the box of the world: the view would freeze. | Raises the top of the box to 100000 m |
 
@@ -31,9 +33,9 @@ In the 847 functions the flight models reach, the height is used for three thing
 - The floats 700 (`0x6162460`) and 2450 (`0x616840C`) in `.rdata`: other code reads them too.
 - `[0x74FC260] + 0x452` (bit 1) and `+ 0x45C`: a ceiling for the HUD only, set by scripts (`0x22DE0E0`, cleared by `0x22DE100`).
   The physics never reads it. A mission that sets it still shows its own red zone.
-- World limits at 2700 m (`0x615DD3C`, `0xA9D6080`): places for script spawns, AI targets, bullet ends and streaming boxes, and a
-  camera that stops at 2690 m (`0x322BD60`; it looks like the free camera, which is not proven). None of them moves or removes
-  the player's vehicle.
+- Other uses of the world's limits at 2700 m (`0x615DD3C`, `0xA9D6080`): places for script spawns, AI targets, streaming boxes, the end of
+  a shot (`0x103BC40`, which makes it shorter in the same direction), and a camera that stops at 2690 m (`0x322BD60`; it looks like the
+  free camera, which is not proven). None of them moves or removes the player's vehicle.
 - `0x374E20` queues one callback a frame for each moving body above 5400 m, as the plugin lets them move on. The one queue whose
   size is known holds 512 (`0x26695C0`), far more than an aircraft and its debris.
 
@@ -49,7 +51,7 @@ In the 847 functions the flight models reach, the height is used for three thing
 ## What launchers change in the code
 
 A launcher may load the game as a DLL. The game's thread variables are then no longer the first in the list, so it puts a call to a
-stub and a nop in place of each `mov r, gs:[58h]` (9 bytes, 53246 of them), and may change the other reads that go with it. Of the six
+stub and a nop in place of each `mov r, gs:[58h]` (9 bytes, 53246 of them), and may change the other reads that go with it. Of the seven
 functions only `make_world_box` has any, from `+0x04` to `+0x22`, and its pattern leaves those bytes open. The hook does not mind: VISE
 moves the first 10 bytes and returns right behind them.
 
