@@ -13,6 +13,8 @@ No Flying Altitude Restrictions is a VISE plugin for GTA VI story mode on Xbox b
 
 ## Install
 
+See the [installation guide](INSTALL.md) for step-by-step instructions and troubleshooting.
+
 Close the game, copy `no-flying-altitude-restrictions.asi` from the [latest release](https://github.com/inerthel-agi/no-flying-altitude-restrictions/releases/latest) into VISE's `plugins` folder, and start the game again. `vise.log`, beside `vise.ini`, then has this line:
 
 ```text
