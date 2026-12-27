@@ -5,7 +5,7 @@ Found by reading the code of `game_scarlett_master.exe` (SHA-256 `e95020b2…a08
 was flown in the game on 2026-12-27: the old ceiling was gone, but the climb died out at 1700 m and nothing held
 the aircraft at 1900 m. That was the air density, which version 1.0.2 moves too. Version 1.0.2 was flown to 5000 m
 the same day with an F-16 add-on. The limits at 5400 m and above, and an aircraft taken from the air traffic, are only checked outside
-the game. The settings stop at 5000 m by choice: higher up feels like space.
+the game.
 
 ## The limits, from the ground up
 
@@ -19,8 +19,8 @@ the game. The settings stop at 5000 m by choice: higher up feels like space.
 | 10800 m | `0x4A248B0`, box made by `0x52DBAB0` | Rejects a camera outside the box of the world: the view would freeze. | Raises the top of the box to 100000 m |
 
 Above that nothing was found up to 100 km: the physics broadphase is a tree of float boxes without world bounds (`0x1DB3190`,
-`0x4ED9AC0`), and a position keeps Z as a plain float (2 mm steps at 20 km; only X and Y are packed on a 32 m grid). 20000 m is
-the most `MaxAltitude` accepts because it is what was asked for and checked, not because something breaks right after it.
+`0x4ED9AC0`), and a position keeps Z as a plain float (only X and Y are packed on a 32 m grid). `MaxAltitude` stops at 5000 m by
+choice: higher up feels like space. The limits above it are still lifted, as an aircraft with speed coasts past the ceiling.
 
 In the 847 functions the flight models reach, the height is used for three things: the ceiling, the air density and the turbulence.
 

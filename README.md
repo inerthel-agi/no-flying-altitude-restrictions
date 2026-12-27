@@ -1,6 +1,6 @@
 # No Flying Altitude Restrictions
 
-No Flying Altitude Restrictions is a VISE plugin for GTA VI story mode on Xbox build 1.0.2.1. It raises the flight ceiling of planes and helicopters, 875 m in the game, to a height you set. The flight model, the minimap and the flight HUD all follow the new ceiling.
+No Flying Altitude Restrictions is a VISE plugin for GTA VI story mode on Xbox build 1.0.2.1. It raises the flight ceiling of planes and helicopters from 875 m to 5000 m, or to a lower height you set. The flight model, the minimap and the flight HUD all follow the new ceiling.
 
 [docs/findings.md](docs/findings.md) lists each limit, where it sits in the game's code and what the plugin does about it.
 
@@ -49,12 +49,12 @@ Lift and thrust fade out over the last 175 m below `MaxAltitude`, as they do bel
 | Name | Type | Default | Effect |
 | --- | --- | --- | --- |
 | `Enabled` | `0` or `1` | `1` | `0` leaves the game's own limits in place. |
-| `MaxAltitude` | number, in metres | `5000.0` in the file, `20000` if the line or the file is missing | The highest an aircraft can climb, from `875` to `20000`. A value outside that range is brought back into it. |
+| `MaxAltitude` | number, in metres | `5000.0` | The highest an aircraft can climb, from `875` to `5000`. A value outside that range is brought back into it. |
 
 ## Limitations
 
 - The plugin works with build 1.0.2.1 only. On any other build it stays off and says so in `vise.log`.
-- It was flown in the game up to 5000 m, in a plane and with one launcher. Helicopters, an aircraft taken from the air traffic, heights above 5000 m and the changes that other launchers make to the game's code are only covered by the offline test.
+- It was flown in the game up to 5000 m, in a plane and with one launcher. Helicopters, an aircraft taken from the air traffic and the changes that other launchers make to the game's code are only covered by the offline test.
 - The ceiling is the same for every aircraft, those flown by the game's characters included. It also replaces the ceiling of any zone that the map gives one of its own.
 - A mission that sets its own ceiling on the HUD still shows it.
 - An aircraft with enough speed coasts past `MaxAltitude` before it comes back down.

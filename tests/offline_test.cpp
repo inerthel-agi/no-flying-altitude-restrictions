@@ -318,17 +318,17 @@ void check_untouched_game()
 void check_raised_game()
 {
     CHECK(hooks_in_place() == 6);
-    CHECK(ceiling() == 19825);
-    for (const float z : {-50.0f, 0.0f, 700.0f, 900.0f, 1900.0f, 2700.0f, 5400.0f, 10800.0f, 19824.0f}) {
+    CHECK(ceiling() == 4825);
+    for (const float z : {-50.0f, 0.0f, 700.0f, 900.0f, 1900.0f, 2700.0f, 4824.0f}) {
         CHECK(height(z) == -1);
         CHECK(push_down(z) == 0);
         CHECK(density(z) == 1);
         CHECK(fabsf(thrust(z) - 9.8f) < 1e-3f);
     }
-    CHECK(thrust(19950) > 0 && thrust(19950) < 9 && thrust(20000) == 0);
-    CHECK(density(19925) == 1 && density(21125) == 0);
-    CHECK(fade(19824) == 1 + 1 / 175.0f);
-    CHECK(fabsf(fade(19912.5f) - 0.5f) < 1e-3f && fade(20000) == 0);
+    CHECK(thrust(4950) > 0 && thrust(4950) < 9 && thrust(5000) == 0);
+    CHECK(density(4925) == 1 && density(6125) == 0);
+    CHECK(fade(4824) == 1 + 1 / 175.0f);
+    CHECK(fabsf(fade(4912.5f) - 0.5f) < 1e-3f && fade(5000) == 0);
     CHECK(camera_ok(5000) && camera_ok(15000) && camera_ok(26000) && !camera_ok(100001));
     CHECK(in_world({100, 200, 15000, 0}) && !in_world({100, 200, -7000, 0}) && !in_world({140000, 200, 15000, 0}));
     CHECK(!in_world({262144, 262144, 21600, 262144})); // how the game writes "no position"
@@ -358,7 +358,7 @@ void check_plugin(const fs::path& plugin_file)
             memset(game + WORLD_TOP - 24, 0, 48);
         Plugin plugin(vise_first ? copy : original);
         CHECK(plugin.status == VISE_OK);
-        CHECK(last_line == "[no-flying-altitude-restrictions] on: planes and helicopters climb to 20000 m");
+        CHECK(last_line == "[no-flying-altitude-restrictions] on: planes and helicopters climb to 5000 m");
         CHECK(plugin.info.size == sizeof plugin.info && plugin.info.abi_major == 1 && plugin.info.abi_minor == 6);
         CHECK(std::string(plugin.info.name.data, plugin.info.name.len) == "No Flying Altitude Restrictions");
         check_raised_game();
@@ -367,10 +367,10 @@ void check_plugin(const fs::path& plugin_file)
     }
 
     const struct { const char* text; float ceiling; } wanted[] = {
-        {"", 19825}, {"[altitude]\nEnabled=1\nMaxAltitude=20000.0\n", 19825}, {"[altitude]\nMaxAltitude=5000\n", 4825},
-        {"[altitude]\nMaxAltitude=12000.5 ; metres\n", 11825.5f}, {"[altitude]\nMaxAltitude=875\n", 700},
-        {"[altitude]\nMaxAltitude=0\n", 700}, {"[altitude]\nMaxAltitude=-1e30\n", 700}, {"[altitude]\nMaxAltitude=1e9\n", 19825},
-        {"[altitude]\nMaxAltitude=nan\n", 19825}, {"[altitude]\nMaxAltitude=inf\n", 19825}, {"[altitude]\nMaxAltitude=high\n", 19825}};
+        {"", 4825}, {"[altitude]\nEnabled=1\nMaxAltitude=5000.0\n", 4825}, {"[altitude]\nMaxAltitude=3000\n", 2825},
+        {"[altitude]\nMaxAltitude=1200.5 ; metres\n", 1025.5f}, {"[altitude]\nMaxAltitude=875\n", 700},
+        {"[altitude]\nMaxAltitude=0\n", 700}, {"[altitude]\nMaxAltitude=-1e30\n", 700}, {"[altitude]\nMaxAltitude=20000\n", 4825},
+        {"[altitude]\nMaxAltitude=nan\n", 4825}, {"[altitude]\nMaxAltitude=inf\n", 4825}, {"[altitude]\nMaxAltitude=high\n", 4825}};
     for (const auto& [text, expected] : wanted) {
         write_settings(text);
         Plugin plugin(copy);

@@ -38,7 +38,7 @@ constexpr uint32_t WORLD_TOP = 0x98C1398;      // highest Z of a position the ga
 constexpr float GAME_CEILING = 700;
 constexpr float FADE = 175; // above the ceiling, lift and thrust fade to nothing over this distance
 constexpr float LEAST_ALTITUDE = GAME_CEILING + FADE;
-constexpr float MOST_ALTITUDE = 20000;
+constexpr float MOST_ALTITUDE = 5000;
 constexpr float AIR_TRAFFIC_TOP = 2600;
 constexpr float GAME_WORLD_TOP = 10800;
 constexpr float NEW_WORLD_TOP = 100000; // out of reach, as an aircraft coasts a few kilometres past the ceiling at most
@@ -263,7 +263,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* given, vise_plugin_info_v1* info)
     if (!info)
         return VISE_ERR_INVALID_ARG;
     host = given;
-    *info = {sizeof *info, VISE_ABI_MAJOR, 6, view("No Flying Altitude Restrictions"), view("1.0.3"), view(NAME " contributors")};
+    *info = {sizeof *info, VISE_ABI_MAJOR, 6, view("No Flying Altitude Restrictions"), view("1.0.4"), view(NAME " contributors")};
 
     const std::wstring settings = settings_file();
     if (!GetPrivateProfileIntW(L"altitude", L"Enabled", 1, settings.c_str())) {
