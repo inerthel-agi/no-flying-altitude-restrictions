@@ -1,5 +1,7 @@
 # No Flying Altitude Restrictions
 
+![A fighter jet breaks through a red altitude line above a coastal city](banner.png)
+
 No Flying Altitude Restrictions is a VISE plugin for GTA VI story mode on Xbox build 1.0.2.1. It raises the flight ceiling of planes and helicopters from 875 m to 5000 m, or to a lower height you set. The flight model, the minimap and the flight HUD all follow the new ceiling.
 
 [docs/findings.md](docs/findings.md) lists each limit, where it sits in the game's code and what the plugin does about it. [CHANGELOG.md](CHANGELOG.md) lists the versions.
