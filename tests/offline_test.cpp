@@ -15,6 +15,7 @@
 #include <fstream>
 #include <initializer_list>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <vise.h>
@@ -96,7 +97,7 @@ struct Placed {
 };
 std::vector<Placed> placed;
 int hooks_left, busy;
-uint32_t said_timestamp;
+uint32_t said_timestamp, said_size;
 std::string last_line;
 
 void VISE_CALL write_log(void*, vise_log_level_t, vise_str_view_t line) { last_line.assign(line.data, line.len); }
@@ -105,7 +106,7 @@ vise_status_t VISE_CALL target_image(void*, vise_target_image_info_v1* out)
 {
     if (out->size != sizeof *out)
         return VISE_ERR_INVALID_ARG;
-    *out = {sizeof *out, said_timestamp, reinterpret_cast<uint64_t>(game), image_size, {"1.0.2.1", 7}};
+    *out = {sizeof *out, said_timestamp, reinterpret_cast<uint64_t>(game), said_size, {"1.0.2.1", 7}};
     return VISE_OK;
 }
 
@@ -421,6 +422,9 @@ void check_plugin(const fs::path& plugin_file)
     said_timestamp = 0x12345678; // another build
     refuses(VISE_ERR_NOT_SUPPORTED);
     said_timestamp = timestamp;
+    const uint32_t size = std::exchange(said_size, 0xB06C000); // less than this build
+    refuses(VISE_ERR_NOT_SUPPORTED);
+    said_size = size;
 
     game[0x274FF80 + 20] ^= 1; // a function that is not what it was
     refuses(VISE_ERR_NOT_FOUND);
@@ -492,10 +496,15 @@ int wmain(int argc, wchar_t** argv)
     host.register_hook = register_hook;
     host.unregister_hook = unregister_hook;
     said_timestamp = timestamp;
+    said_size = image_size;
     hooks_left = INT_MAX;
 
     puts("the game as it is in its file:");
     check_plugin(argv[2]);
+    puts("the same, with sections that a launcher added at its end:");
+    said_size += 0x6000;
+    check_plugin(argv[2]);
+    said_size = image_size;
     load_as_a_dll();
     check_plugin(argv[2]);
     puts("the same, with the read of the block's place taken out as well:");

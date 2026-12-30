@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.6](https://github.com/inerthel-agi/no-flying-altitude-restrictions/releases/tag/v1.0.6) - 2026-12-30
+
+### Fixed
+
+- The plugin also works with launchers that start a copy of the game with sections added at its end. It used to stay off there and to say `this is not build 1.0.2.1 of the game` in `vise.log`.
+
 ## [1.0.5](https://github.com/inerthel-agi/no-flying-altitude-restrictions/releases/tag/v1.0.5) - 2026-12-27
 
 First release, for GTA VI Xbox build 1.0.2.1. The versions before it were test builds.

@@ -27,7 +27,7 @@ namespace {
 
 // Build 1.0.2.1, the only one these offsets and the structures below were checked on.
 constexpr uint32_t BUILD_TIMESTAMP = 0x6AF783D4;
-constexpr uint64_t BUILD_IMAGE_SIZE = 0xB06D000;
+constexpr uint64_t BUILD_IMAGE_SIZE = 0xB06D000; // a launcher may add sections behind it
 constexpr uint32_t CODE_BEGIN = 0x1000;
 constexpr uint32_t CODE_END = 0x5F40966;
 constexpr uint32_t PLAYER_VEHICLE = 0xAB760C8; // pointer to the vehicle the player is in, or null
@@ -279,7 +279,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* given, vise_plugin_info_v1* info)
     if (!info)
         return VISE_ERR_INVALID_ARG;
     host = given;
-    *info = {sizeof *info, VISE_ABI_MAJOR, 6, view("No Flying Altitude Restrictions"), view("1.0.5"), view(NAME " contributors")};
+    *info = {sizeof *info, VISE_ABI_MAJOR, 6, view("No Flying Altitude Restrictions"), view("1.0.6"), view(NAME " contributors")};
 
     const std::wstring settings = settings_file();
     if (!GetPrivateProfileIntW(L"altitude", L"Enabled", 1, settings.c_str())) {
@@ -287,7 +287,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* given, vise_plugin_info_v1* info)
         return VISE_OK;
     }
     vise_target_image_info_v1 game{sizeof game, 0, 0, 0, {}};
-    if (host->target_image(host->ctx, &game) != VISE_OK || game.coff_timestamp != BUILD_TIMESTAMP || game.image_size != BUILD_IMAGE_SIZE) {
+    if (host->target_image(host->ctx, &game) != VISE_OK || game.coff_timestamp != BUILD_TIMESTAMP || game.image_size < BUILD_IMAGE_SIZE) {
         say(VISE_LOG_ERROR, "off: this is not build 1.0.2.1 of the game");
         return VISE_ERR_NOT_SUPPORTED;
     }

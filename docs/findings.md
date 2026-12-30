@@ -54,12 +54,17 @@ In the 847 functions the flight models reach, the height is used for three thing
 
 ## What launchers change in the code
 
+A launcher may start a copy of the game with sections added at its end. The copies that were looked at have an image size of `0xB073000`,
+the same timestamp, and not one byte of difference in the code. So the plugin takes a larger image, and the functions still have to be where
+they were. Up to version 1.0.5 it asked for the exact size and stayed off.
+Version 1.0.6 was flown with one of those launchers on 2026-12-30.
+
 A launcher may load the game as a DLL. The game's thread variables are then no longer the first in the list, so it puts a call to a
 stub and a nop in place of each `mov r, gs:[58h]` (9 bytes, 53246 of them), and may change the other reads that go with it. Of the seven
 functions only `make_world_box` has any, from `+0x04` to `+0x22`, and its pattern leaves those bytes open. The hook does not mind: VISE
 moves the first 10 bytes and returns right behind them.
 
-The offline test runs on three forms of the code: as it is in the game's file, with those calls, and with the read of `_tls_index`
+The offline test runs on the code as it is in the game's file, with a larger image size, with those calls, and with the read of `_tls_index`
 taken out as well. Version 1.0.3 differs from the one that was flown only in this pattern.
 
 ## Why VISE's hooks and not ViceHook's
